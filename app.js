@@ -311,6 +311,10 @@
   }
 
   // ---------- Practice Session Starters ----------
+  function getUnansweredIds(ids) {
+    return ids.filter((id) => !state.progress[id]);
+  }
+
   function startPractice({ title, mode, ids, chapter = 0, resumeIndex = 0 }) {
     if (!ids.length) {
       showToast("Không có câu hỏi nào trong danh sách này.");
@@ -342,9 +346,11 @@
 
   function startChapter(chapterNum, isRandom = false) {
     const ch = CHAPTER_MAP.get(chapterNum);
-    const ids = ch.questions.map((r) => r[0]);
+    const allIds = ch.questions.map((r) => r[0]);
+    const unansweredIds = getUnansweredIds(allIds);
+    const ids = isRandom || unansweredIds.length === 0 ? allIds : unansweredIds;
     startPractice({
-      title: `Chương ${chapterNum}: ${ch.shortTitle || ch.title}${isRandom ? " (Ngẫu nhiên)" : ""}`,
+      title: `Chương ${chapterNum}: ${ch.shortTitle || ch.title}${isRandom ? " (Ngẫu nhiên)" : unansweredIds.length < allIds.length ? " (Câu chưa làm)" : ""}`,
       mode: "chapter",
       chapter: chapterNum,
       ids: isRandom ? shuffle(ids) : ids
@@ -352,9 +358,17 @@
   }
 
   function startAll(isRandom = false) {
-    const ids = ALL_QUESTIONS.map((q) => q.id);
+    const allIds = ALL_QUESTIONS.map((q) => q.id);
+    const unansweredIds = getUnansweredIds(allIds);
+    const ids = isRandom || unansweredIds.length === 0 ? allIds : unansweredIds;
     startPractice({
-      title: isRandom ? "Toàn bộ 1.000 câu (Ngẫu nhiên)" : "Toàn bộ 1.000 câu (Thứ tự 1–1.000)",
+      title: isRandom
+        ? "Toàn bộ 1.000 câu (Ngẫu nhiên)"
+        : unansweredIds.length === 0
+          ? "Làm lại toàn bộ 1.000 câu (Thứ tự)"
+          : unansweredIds.length < allIds.length
+            ? "Các câu chưa làm (Theo thứ tự)"
+            : "Toàn bộ 1.000 câu (Thứ tự 1–1.000)",
       mode: "all",
       chapter: 0,
       ids: isRandom ? shuffle(ids) : ids
@@ -400,7 +414,11 @@
   function renderHome() {
     const el = document.getElementById("view-home");
     const stats = getOverallStats();
-    const canResume = state.lastSession && Array.isArray(state.lastSession.ids) && state.lastSession.ids.length > 0;
+    const pendingSessionIds = state.lastSession && Array.isArray(state.lastSession.ids)
+      ? getUnansweredIds(state.lastSession.ids)
+      : [];
+    const canResume = pendingSessionIds.length > 0;
+    const firstUnanswered = ALL_QUESTIONS.find((q) => !state.progress[q.id]);
 
     el.innerHTML = `
       <div class="hero">
@@ -409,9 +427,9 @@
           <h1>Ôn luyện thông minh, nhớ lâu bản chất kế toán</h1>
           <p>Luyện tập theo từng chương hoặc toàn bộ 1.000 câu theo thứ tự / ngẫu nhiên. Trả lời xong xem ngay đáp án và giải thích chi tiết, tự động lưu câu sai để ôn lại.</p>
           <div class="hero-actions">
-            <button class="btn btn-hero-main" id="btnStartAllSeq" type="button">Làm theo thứ tự 1–1.000</button>
+            <button class="btn btn-hero-main" id="btnStartAllSeq" type="button">${firstUnanswered ? `Làm tiếp câu chưa làm (#${firstUnanswered.id})` : "Làm lại theo thứ tự 1–1.000"}</button>
             <button class="btn btn-hero-sub" id="btnStartAllRand" type="button">Ngẫu nhiên 1–1.000</button>
-            ${canResume ? `<button class="btn btn-hero-sub" id="btnResumeLast" type="button">Tiếp tục câu #${state.lastSession.ids[state.lastSession.index] || state.lastSession.ids[0]}</button>` : ""}
+            ${canResume ? `<button class="btn btn-hero-sub" id="btnResumeLast" type="button">Tiếp tục câu chưa làm (#${pendingSessionIds[0]})</button>` : ""}
           </div>
         </div>
         <div class="hero-exam-box">
@@ -513,8 +531,7 @@
           title: s.title,
           mode: s.mode,
           chapter: s.chapter,
-          ids: s.ids,
-          resumeIndex: s.index
+          ids: pendingSessionIds
         });
       };
     }
@@ -619,6 +636,7 @@
         ids: practice.ids,
         index: practice.index
       };
+      saveState();
     }
 
     // Navigator chunking for huge sessions (e.g., 1000 questions)

@@ -1,8 +1,7 @@
 (() => {
   "use strict";
 
-  const ACTIVE_USER = (window.NLKT_ACTIVE_USER || "guest").toLowerCase();
-  const STORAGE_KEY = `nlkt_quiz_state_v1:${ACTIVE_USER}`;
+  const STORAGE_KEY = "nlkt_quiz_state_v1";
   const EXAM_POINTS_PER_Q = 0.25;
   const EXAM_QUESTION_COUNT = 16;
   const EXAM_MAX_SCORE = 4.0;

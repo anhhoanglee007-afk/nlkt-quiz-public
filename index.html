@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell" id="appShell">
+  <div class="app-shell">
     <!-- Top Header -->
     <header class="topbar">
       <div class="topbar-inner">
@@ -31,13 +31,6 @@
         </nav>
 
         <div class="topbar-actions">
-          <button class="user-menu-btn" id="authUserBtn" type="button" title="Tài khoản">
-            <span class="user-avatar" id="authUserAvatar">NL</span>
-            <span id="authUserName">Tài khoản</span>
-          </button>
-          <button class="icon-btn" id="logoutBtn" type="button" title="Đăng xuất" aria-label="Đăng xuất">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-          </button>
           <button class="icon-btn" id="backupBtn" type="button" title="Cài đặt &amp; Sao lưu dữ liệu" aria-label="Cài đặt và Sao lưu">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
           </button>
@@ -159,35 +152,10 @@
     </div>
   </div>
 
-  <div class="auth-backdrop" id="authModal" aria-hidden="false">
-    <div class="auth-card" role="dialog" aria-labelledby="authTitle">
-      <div class="auth-brand">
-        <span class="auth-logo">NL</span>
-        <div>
-          <strong>NLKT 1.000 Câu</strong>
-          <span>Đúng / Sai</span>
-        </div>
-      </div>
-      <h2 id="authTitle">Đăng nhập để bắt đầu</h2>
-      <p class="auth-subtitle">Tiến độ của mỗi tài khoản được lưu riêng trên thiết bị này.</p>
-      <div class="auth-tabs" role="tablist">
-        <button class="auth-tab active" id="loginTab" type="button" role="tab">Đăng nhập</button>
-        <button class="auth-tab" id="registerTab" type="button" role="tab">Tạo tài khoản</button>
-      </div>
-      <form id="authForm">
-        <label for="authUsername">Tên đăng nhập</label>
-        <input id="authUsername" name="username" autocomplete="username" minlength="3" maxlength="20" required />
-        <label for="authPassword">Mật khẩu</label>
-        <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="6" maxlength="64" required />
-        <p class="auth-error" id="authError" role="alert"></p>
-        <button class="auth-submit" id="authSubmit" type="submit">Đăng nhập</button>
-      </form>
-    </div>
-  </div>
-
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="auth.js"></script>
+  <!-- Question data loaded from the CSV, then the app starts. -->
+  <script src="nlkt-data.js"></script>
 </body>
 </html>
